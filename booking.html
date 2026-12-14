@@ -122,10 +122,18 @@
     </div>
 </footer>
 
-<script src="doctors.js"></script>
+
+<!-- Supabase Library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Tabibi Supabase Connection -->
+<script src="supabase.js"></script>
+
 <script>
 (function () {
     "use strict";
+
+    var db = window.tabibiSupabase;
 
     var doctorSelect = document.getElementById("doctorSelect");
     var doctorInfo = document.getElementById("doctorInfo");
@@ -133,171 +141,270 @@
     var formError = document.getElementById("formError");
     var dateInput = document.getElementById("bookingDate");
     var timeInput = document.getElementById("bookingTime");
+    var doctors = [];
+    var currentUser = null;
 
-    function getList(key) {
-        try {
-            var data = JSON.parse(localStorage.getItem(key));
-            return Array.isArray(data) ? data : [];
-        } catch (error) {
-            return [];
-        }
+    function showError(message) {
+        formError.textContent = message;
+        formError.style.display = "block";
     }
 
-    function pad(n) { return String(n).padStart(2, "0"); }
+    function pad(n) {
+        return String(n).padStart(2, "0");
+    }
 
     function todayString() {
         var d = new Date();
-        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+        return d.getFullYear() + "-" +
+            pad(d.getMonth() + 1) + "-" +
+            pad(d.getDate());
     }
 
-    // تحويل الأرقام العربية (٠١٢٣) إلى إنجليزية وشيل أي رموز
     function normalizePhone(value) {
         return String(value || "")
-            .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); })
+            .replace(/[٠-٩]/g, function (d) {
+                return String(d.charCodeAt(0) - 1632);
+            })
             .replace(/[^\d]/g, "");
     }
 
-    /* ----- تحميل الأطباء ----- */
-    var doctors = getList("tabibiDoctors").filter(function (d) {
-        return d && d.id && d.name;
-    });
-
-    var placeholder = document.createElement("option");
-    placeholder.value = "";
-    placeholder.textContent = "اختر الطبيب";
-    doctorSelect.appendChild(placeholder);
-
-    doctors.forEach(function (d) {
-        var option = document.createElement("option");
-        option.value = String(d.id);
-        option.textContent = d.name + (d.specialty ? " - " + d.specialty : "");
-        doctorSelect.appendChild(option);
-    });
-
-    var presetId = new URLSearchParams(window.location.search).get("id");
-    if (presetId && doctors.some(function (d) { return String(d.id) === presetId; })) {
-        doctorSelect.value = presetId;
-    }
-
     function findDoctor(id) {
-        return doctors.find(function (d) { return String(d.id) === String(id); });
+        return doctors.find(function (d) {
+            return String(d.id) === String(id);
+        });
     }
 
-    function showDoctorInfo() {
-        var d = findDoctor(doctorSelect.value);
-        if (!d) { doctorInfo.hidden = true; return; }
-        var parts = [];
-        if (d.time) parts.push("🕒 مواعيد العمل: " + d.time);
-        if (d.price !== undefined && d.price !== "") {
-            parts.push("💰 سعر الكشف: " + (typeof d.price === "number" ? d.price + " جنيه" : d.price));
-        }
-        doctorInfo.textContent = parts.join("  |  ");
-        doctorInfo.hidden = parts.length === 0;
-    }
-    doctorSelect.addEventListener("change", showDoctorInfo);
-    showDoctorInfo();
-
-    dateInput.min = todayString();
-
-    /* ----- التحقق ----- */
     function setInvalid(fieldId, invalid, message) {
         var field = document.getElementById(fieldId);
         field.classList.toggle("bk-invalid", invalid);
+
         if (invalid && message) {
             var err = field.querySelector(".bk-error");
             if (err) err.textContent = message;
         }
     }
 
+    function showDoctorInfo() {
+        var d = findDoctor(doctorSelect.value);
+
+        if (!d) {
+            doctorInfo.hidden = true;
+            return;
+        }
+
+        var parts = [];
+
+        if (d.time) {
+            parts.push("🕒 مواعيد العمل: " + d.time);
+        }
+
+        if (d.price !== null && d.price !== undefined) {
+            parts.push("💰 سعر الكشف: " + d.price + " جنيه");
+        }
+
+        doctorInfo.textContent = parts.join("  |  ");
+        doctorInfo.hidden = parts.length === 0;
+    }
+
     function validate() {
         var ok = true;
-
         var doctor = findDoctor(doctorSelect.value);
+
         setInvalid("fieldDoctor", !doctor);
         if (!doctor) ok = false;
 
         var name = document.getElementById("patientName").value.trim();
         var nameBad = name.length < 3;
+
         setInvalid("fieldName", nameBad);
         if (nameBad) ok = false;
 
-        var phone = normalizePhone(document.getElementById("patientPhone").value);
+        var phone = normalizePhone(
+            document.getElementById("patientPhone").value
+        );
+
         var phoneBad = !/^01[0125]\d{8}$/.test(phone);
+
         setInvalid("fieldPhone", phoneBad);
         if (phoneBad) ok = false;
 
         var date = dateInput.value;
         var dateBad = !date || date < todayString();
-        setInvalid("fieldDate", dateBad, !date ? "اختر تاريخ الكشف." : "لا يمكن الحجز في تاريخ قديم.");
+
+        setInvalid(
+            "fieldDate",
+            dateBad,
+            !date ? "اختر تاريخ الكشف." : "لا يمكن الحجز في تاريخ قديم."
+        );
+
         if (dateBad) ok = false;
 
         var time = timeInput.value;
         var timeBad = !time;
         var timeMessage = "اختر وقت الكشف.";
+
         if (!timeBad && !dateBad && date === todayString()) {
             var now = new Date();
+
             if (time <= pad(now.getHours()) + ":" + pad(now.getMinutes())) {
                 timeBad = true;
                 timeMessage = "هذا الوقت انتهى بالفعل، اختر وقتاً لاحقاً.";
             }
         }
+
         setInvalid("fieldTime", timeBad, timeMessage);
         if (timeBad) ok = false;
 
-        return ok ? { doctor: doctor, name: name, phone: phone, date: date, time: time } : null;
+        return ok ? {
+            doctor: doctor,
+            name: name,
+            phone: phone,
+            date: date,
+            time: time
+        } : null;
     }
 
-    /* ----- الإرسال ----- */
-    form.addEventListener("submit", function (event) {
+    async function initialize() {
+        if (!db) {
+            showError("تعذر الاتصال بقاعدة البيانات. راجع إعدادات Supabase.");
+            return;
+        }
+
+        // التأكد من تسجيل الدخول
+        var authResult = await db.auth.getUser();
+
+        if (authResult.error || !authResult.data.user) {
+            window.location.href = "auth.html";
+            return;
+        }
+
+        currentUser = authResult.data.user;
+
+        // تحميل بيانات المريض
+        var profileResult = await db
+            .from("profiles")
+            .select("full_name, phone")
+            .eq("id", currentUser.id)
+            .maybeSingle();
+
+        if (profileResult.error) {
+            showError("تعذر تحميل بيانات حسابك: " + profileResult.error.message);
+            return;
+        }
+
+        if (!profileResult.data) {
+            showError("بيانات حسابك غير مكتملة. سجّل الخروج ثم ادخل مرة أخرى.");
+            return;
+        }
+
+        document.getElementById("patientName").value =
+            profileResult.data.full_name || "";
+
+        document.getElementById("patientPhone").value =
+            profileResult.data.phone || "";
+
+        // تحميل الأطباء من Supabase
+        var doctorsResult = await db
+            .from("doctors")
+            .select("id, name, specialty, price, time")
+            .order("name");
+
+        if (doctorsResult.error) {
+            showError("تعذر تحميل الأطباء: " + doctorsResult.error.message);
+            return;
+        }
+
+        doctors = doctorsResult.data || [];
+
+        doctorSelect.innerHTML = "";
+
+        var placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "اختر الطبيب";
+        doctorSelect.appendChild(placeholder);
+
+        doctors.forEach(function (d) {
+            var option = document.createElement("option");
+            option.value = String(d.id);
+            option.textContent = d.name +
+                (d.specialty ? " - " + d.specialty : "");
+            doctorSelect.appendChild(option);
+        });
+
+        var presetId = new URLSearchParams(window.location.search).get("id");
+
+        if (presetId && findDoctor(presetId)) {
+            doctorSelect.value = presetId;
+        }
+
+        showDoctorInfo();
+        dateInput.min = todayString();
+    }
+
+    doctorSelect.addEventListener("change", showDoctorInfo);
+
+    form.addEventListener("submit", async function (event) {
         event.preventDefault();
         formError.style.display = "none";
+
+        if (!currentUser) {
+            showError("يجب تسجيل الدخول أولاً.");
+            return;
+        }
 
         var data = validate();
         if (!data) return;
 
-        var bookings = getList("tabibiBookings");
-
-        var taken = bookings.some(function (b) {
-            return b && String(b.doctorId) === String(data.doctor.id) &&
-                   b.date === data.date && b.time === data.time;
-        });
-        if (taken) {
-            formError.textContent = "هذا الموعد محجوز بالفعل مع نفس الطبيب، اختر وقتاً آخر.";
-            formError.style.display = "block";
-            return;
-        }
-
-        bookings.push({
-            id: Date.now(),
-            doctorId: data.doctor.id,
-            doctorName: data.doctor.name,
-            patientName: data.name,
-            patientPhone: data.phone,
-            date: data.date,
-            time: data.time,
-            createdAt: new Date().toISOString()
-        });
+        var submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        submitButton.textContent = "جارٍ تسجيل الحجز...";
 
         try {
-            localStorage.setItem("tabibiBookings", JSON.stringify(bookings));
-        } catch (error) {
-            formError.textContent = "تعذر حفظ الحجز. تأكد أن التخزين في المتصفح مفعّل ثم حاول مرة أخرى.";
-            formError.style.display = "block";
-            return;
-        }
+            var result = await db
+                .from("bookings")
+                .insert({
+                    patient_id: currentUser.id,
+                    doctor_id: String(data.doctor.id),
+                    patient_name: data.name,
+                    patient_phone: data.phone,
+                    appointment_date: data.date,
+                    appointment_time: data.time
+                });
 
-        document.getElementById("successText").textContent =
-            "تم حجز موعدك مع " + data.doctor.name + " بتاريخ " + data.date + " الساعة " + data.time + ".";
-        document.getElementById("bookingFormBox").style.display = "none";
-        document.getElementById("successBox").style.display = "block";
-        window.scrollTo({ top: 0 });
+            if (result.error) {
+                if (result.error.code === "23505") {
+                    showError("هذا الموعد محجوز بالفعل مع نفس الطبيب، اختر وقتاً آخر.");
+                } else {
+                    showError("تعذر تسجيل الحجز: " + result.error.message);
+                }
+
+                return;
+            }
+
+            document.getElementById("successText").textContent =
+                "تم حجز موعدك مع " + data.doctor.name +
+                " بتاريخ " + data.date +
+                " الساعة " + data.time + ".";
+
+            document.getElementById("bookingFormBox").style.display = "none";
+            document.getElementById("successBox").style.display = "block";
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+
+        } catch (error) {
+            showError("حدث خطأ غير متوقع أثناء الحجز. حاول مرة أخرى.");
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "تأكيد الحجز";
+        }
     });
 
-    // شيل علامة الخطأ أول ما المستخدم يعدل الحقل
     form.addEventListener("input", function (event) {
         var field = event.target.closest(".bk-field");
         if (field) field.classList.remove("bk-invalid");
     });
+
+    initialize();
 })();
 </script>
 

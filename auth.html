@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول | طبيبي</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .auth-wrap { max-width: 480px; margin: 50px auto; padding: 20px; }
+        .auth-card { background: white; padding: 28px; border-radius: 16px; box-shadow: 0 5px 25px #0001; }
+        .auth-card h1 { color: #087fc5; text-align: center; }
+        .auth-card p { text-align: center; color: #666; }
+        .auth-card label { display: block; margin: 14px 0 5px; font-weight: 600; }
+        .auth-card input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #ccc; border-radius: 9px; font: inherit; }
+        .auth-card button { width: 100%; padding: 13px; margin-top: 20px; border: 0; border-radius: 9px; background: #087fc5; color: white; font: inherit; font-weight: bold; cursor: pointer; }
+        .auth-switch { text-align: center; margin-top: 18px; }
+        .auth-switch button { background: none; color: #087fc5; padding: 0; margin: 0; width: auto; }
+        #authMessage { margin-top: 15px; padding: 10px; border-radius: 8px; display: none; }
+        .auth-home { display: block; text-align: center; margin-top: 20px; color: #087fc5; }
+    </style>
+</head>
+<body>
+
+<div class="auth-wrap">
+    <div class="auth-card">
+        <h1>✚ طبيبي</h1>
+        <p id="formTitle">إنشاء حساب جديد</p>
+
+        <form id="authForm">
+            <div id="nameField">
+                <label for="fullName">الاسم بالكامل</label>
+                <input id="fullName" type="text" autocomplete="name" required minlength="3">
+            </div>
+
+            <div id="phoneField">
+                <label for="phone">رقم الموبايل</label>
+                <input id="phone" type="tel" inputmode="numeric" placeholder="01012345678" required>
+            </div>
+
+            <label for="email">البريد الإلكتروني</label>
+            <input id="email" type="email" autocomplete="email" required>
+
+            <label for="password">كلمة المرور</label>
+            <input id="password" type="password" autocomplete="new-password" minlength="6" required>
+
+            <button type="submit" id="submitBtn">إنشاء حساب</button>
+        </form>
+
+        <div class="auth-switch">
+            <span id="switchText">لديك حساب بالفعل؟</span>
+            <button type="button" id="switchBtn">تسجيل الدخول</button>
+        </div>
+
+        <div id="authMessage" role="status"></div>
+        <a class="auth-home" href="index.html">العودة للرئيسية</a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+(function () {
+    "use strict";
+
+    const db = window.tabibiSupabase;
+    const form = document.getElementById("authForm");
+    const message = document.getElementById("authMessage");
+
+    let isSignup = true;
+
+    const nameField = document.getElementById("nameField");
+    const phoneField = document.getElementById("phoneField");
+    const submitBtn = document.getElementById("submitBtn");
+    const switchBtn = document.getElementById("switchBtn");
+
+    function showMessage(text, success) {
+        message.textContent = text;
+        message.style.display = "block";
+        message.style.background = success ? "#e6f7ed" : "#fdecea";
+        message.style.color = success ? "#176b36" : "#b3261e";
+    }
+
+    function normalizePhone(value) {
+        return String(value || "")
+            .replace(/[٠-٩]/g, function (d) {
+                return String(d.charCodeAt(0) - 1632);
+            })
+            .replace(/[^\d]/g, "");
+    }
+
+    switchBtn.addEventListener("click", function () {
+        isSignup = !isSignup;
+
+        nameField.hidden = !isSignup;
+        phoneField.hidden = !isSignup;
+
+        document.getElementById("formTitle").textContent =
+            isSignup ? "إنشاء حساب جديد" : "تسجيل الدخول";
+
+        submitBtn.textContent =
+            isSignup ? "إنشاء حساب" : "تسجيل الدخول";
+
+        document.getElementById("switchText").textContent =
+            isSignup ? "لديك حساب بالفعل؟" : "ليس لديك حساب؟";
+
+        switchBtn.textContent =
+            isSignup ? "تسجيل الدخول" : "إنشاء حساب";
+
+        document.getElementById("password").autocomplete =
+            isSignup ? "new-password" : "current-password";
+
+        message.style.display = "none";
+    });
+
+    async function saveProfile(user, fullName, phone) {
+        const { error } = await db
+            .from("profiles")
+            .upsert({
+                id: user.id,
+                full_name: fullName,
+                phone: phone
+            });
+
+        if (error) throw error;
+    }
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        message.style.display = "none";
+
+        if (!db) {
+            showMessage("تعذر الاتصال بقاعدة البيانات. راجع ملف supabase.js.", false);
+            return;
+        }
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "جارٍ التنفيذ...";
+
+        try {
+            if (isSignup) {
+                const fullName = document.getElementById("fullName").value.trim();
+                const phone = normalizePhone(document.getElementById("phone").value);
+
+                if (fullName.length < 3) {
+                    throw new Error("اكتب الاسم بالكامل بشكل صحيح.");
+                }
+
+                if (!/^01[0125]\d{8}$/.test(phone)) {
+                    throw new Error("اكتب رقم موبايل مصري صحيح.");
+                }
+
+                const { data, error } = await db.auth.signUp({
+                    email: email,
+                    password: password,
+                    options: {
+                        data: {
+                            full_name: fullName,
+                            phone: phone
+                        }
+                    }
+                });
+
+                if (error) throw error;
+
+                if (data.session && data.user) {
+                    await saveProfile(data.user, fullName, phone);
+                    showMessage("تم إنشاء حسابك بنجاح!", true);
+                    setTimeout(function () {
+                        window.location.href = "index.html";
+                    }, 1500);
+                } else {
+                    showMessage(
+                        "تم إنشاء الحساب. افتح بريدك الإلكتروني واضغط رابط التأكيد، ثم سجّل الدخول.",
+                        true
+                    );
+                }
+
+            } else {
+                const { data, error } = await db.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+
+                if (error) throw error;
+
+                const user = data.user;
+                const fullName = user.user_metadata.full_name;
+                const phone = user.user_metadata.phone;
+
+                if (fullName && phone) {
+                    await saveProfile(user, fullName, phone);
+                }
+
+                showMessage("تم تسجيل الدخول بنجاح!", true);
+
+                setTimeout(function () {
+                    window.location.href = "index.html";
+                }, 1200);
+            }
+
+        } catch (error) {
+            showMessage(error.message || "حدث خطأ، حاول مرة أخرى.", false);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = isSignup ? "إنشاء حساب" : "تسجيل الدخول";
+        }
+    });
+})();
+</script>
+
+</body>
+</html>
