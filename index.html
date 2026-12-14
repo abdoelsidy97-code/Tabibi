@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طبيبي | احجز طبيبك بسهولة</title>
+    <meta name="description" content="طبيبي منصة لحجز المواعيد الطبية في مصر: ابحث عن الأطباء حسب التخصص واحجز موعدك بسهولة.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23087fc5'/%3E%3Ctext x='50' y='72' font-size='64' text-anchor='middle' fill='white'%3E%E2%9C%9A%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="main.js" defer></script>
+</head>
+<body>
+
+<header class="header">
+    <div class="container navbar">
+        <a href="#home" class="logo">
+            <span class="logo-icon">✚</span>
+            <span>طبيبي</span>
+        </a>
+
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+
+        <nav class="nav-links" id="navLinks">
+            <a href="#home">الرئيسية</a>
+            <a href="#specialties">التخصصات</a>
+            <a href="#doctors">الأطباء</a>
+            <a href="#about">عن طبيبي</a>
+            <a href="bookings.html">إدارة الحجوزات</a>
+            <a href="booking.html" class="nav-cta">احجز الآن</a>
+        </nav>
+
+        <a href="booking.html" class="login-btn desktop-only">احجز الآن</a>
+    </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+    <div class="container hero-content">
+        <div class="hero-text">
+            <span class="welcome">مرحباً بك في طبيبي</span>
+            <h1>رعايتك الصحية<br>تبدأ من <span>هنا</span></h1>
+            <p>ابحث عن أفضل الأطباء والمستشفيات والعيادات في مصر، واحجز موعدك بسهولة وأمان.</p>
+
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="ابحث عن طبيب أو تخصص...">
+                <select id="specialtySelect">
+                    <option value="">كل التخصصات</option>
+                    <option value="قلب">أمراض القلب</option>
+                    <option value="أسنان">طب الأسنان</option>
+                    <option value="عظام">العظام</option>
+                    <option value="جلدية">الجلدية</option>
+                    <option value="أطفال">الأطفال</option>
+                    <option value="عيون">طب العيون</option>
+                </select>
+                <button id="searchBtn" type="button">ابحث الآن</button>
+            </div>
+        </div>
+
+        <div class="hero-image">
+            <div class="medical-icon">✚</div>
+            <div class="doctor-circle">👨‍⚕️</div>
+            <div class="floating-card">
+                <span>✓</span>
+                حجزك أصبح أسهل
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="stats">
+    <div class="container stats-grid">
+        <div><strong>+500</strong><span>طبيب</span></div>
+        <div><strong>+100</strong><span>عيادة ومستشفى</span></div>
+        <div><strong>+20</strong><span>تخصص طبي</span></div>
+        <div><strong>24/7</strong><span>خدمة الحجز</span></div>
+    </div>
+</section>
+
+<section class="section" id="specialties">
+    <div class="container">
+        <div class="section-heading">
+            <span>خدماتنا الطبية</span>
+            <h2>اختر التخصص المناسب لك</h2>
+            <p>ابحث عن التخصص الذي تحتاجه واحجز موعدك بسهولة.</p>
+        </div>
+
+        <div class="specialty-grid">
+            <div class="specialty-card" data-specialty="قلب">
+                <div class="specialty-icon">❤️</div>
+                <h3>أمراض القلب</h3>
+                <p>رعاية القلب والأوعية الدموية</p>
+            </div>
+            <div class="specialty-card" data-specialty="أسنان">
+                <div class="specialty-icon">🦷</div>
+                <h3>طب الأسنان</h3>
+                <p>عناية متكاملة بصحة الأسنان</p>
+            </div>
+            <div class="specialty-card" data-specialty="عظام">
+                <div class="specialty-icon">🦴</div>
+                <h3>العظام</h3>
+                <p>علاج العظام والمفاصل</p>
+            </div>
+            <div class="specialty-card" data-specialty="جلدية">
+                <div class="specialty-icon">🩺</div>
+                <h3>الجلدية</h3>
+                <p>العناية بالبشرة والجلد</p>
+            </div>
+            <div class="specialty-card" data-specialty="أطفال">
+                <div class="specialty-icon">👶</div>
+                <h3>الأطفال</h3>
+                <p>رعاية صحية للأطفال</p>
+            </div>
+            <div class="specialty-card" data-specialty="عيون">
+                <div class="specialty-icon">👁️</div>
+                <h3>طب العيون</h3>
+                <p>فحص وعلاج العيون</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section doctors-section" id="doctors">
+    <div class="container">
+        <div class="section-heading">
+            <span>فريقنا الطبي</span>
+            <h2>اكتشف أطبائنا</h2>
+            <p>نماذج تجريبية لشكل بطاقات الأطباء في الموقع.</p>
+        </div>
+
+        <div class="doctor-grid" id="doctorGrid"></div>
+        <p id="noResults" class="no-results" hidden>لا توجد نتائج مطابقة لبحثك.</p>
+    </div>
+</section>
+
+<section class="booking-section" id="booking">
+    <div class="container booking-content">
+        <div>
+            <span>خطوتك الأولى لصحة أفضل</span>
+            <h2>احجز موعدك الطبي الآن</h2>
+            <p>طبيبي يساعدك في الوصول إلى الرعاية الطبية المناسبة بسهولة.</p>
+        </div>
+        <a href="booking.html" class="booking-main-btn">احجز الآن</a>
+    </div>
+</section>
+
+<section class="section about-section" id="about">
+    <div class="container">
+        <div class="section-heading">
+            <span>من نحن</span>
+            <h2>طبيبي.. صحتك تهمنا</h2>
+            <p>منصة تهدف إلى تسهيل الوصول إلى الأطباء والمستشفيات والعيادات وحجز المواعيد الطبية في جميع أنحاء مصر.</p>
+        </div>
+    </div>
+</section>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <a href="#home" class="logo footer-logo">✚ طبيبي</a>
+        <p>جميع الحقوق محفوظة © 2026 طبيبي</p>
+    </div>
+</footer>
+
+<script src="doctors.js"></script>
+
+<script>
+(function () {
+    "use strict";
+
+    var doctorGrid = document.getElementById("doctorGrid");
+    if (!doctorGrid) return;
+
+    function getDoctors() {
+        try {
+            var data = JSON.parse(localStorage.getItem("tabibiDoctors"));
+            return Array.isArray(data) ? data : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function specialtyKey(specialty) {
+        var text = specialty || "";
+        var keys = ["قلب", "أسنان", "عظام", "جلدية", "أطفال", "عيون"];
+        return keys.find(function (key) {
+            return text.includes(key);
+        }) || text;
+    }
+
+    function createCard(doctor) {
+        var card = document.createElement("article");
+        card.className = "doctor-card";
+        card.dataset.specialty = specialtyKey(doctor.specialty);
+
+        var avatar = document.createElement("div");
+        avatar.className = "doctor-avatar";
+        avatar.textContent = doctor.avatar || "👨‍⚕️";
+
+        var name = document.createElement("h3");
+        name.textContent = doctor.name || "";
+
+        var specialty = document.createElement("p");
+        specialty.textContent = "أخصائي " + (doctor.specialty || "");
+
+        var rating = document.createElement("span");
+        rating.className = "rating";
+        rating.textContent = "⭐ " + (doctor.rating || 5);
+
+        // الزرار بيودّي مباشرة لصفحة الحجز مع تحديد الطبيب
+        var bookLink = document.createElement("a");
+        bookLink.className = "book-btn";
+        bookLink.href = "booking.html?id=" + encodeURIComponent(doctor.id);
+        bookLink.textContent = "احجز موعد";
+
+        // رابط تفاصيل الطبيب
+        var detailsLink = document.createElement("a");
+        detailsLink.className = "book-btn";
+        detailsLink.href = "doctor.html?id=" + encodeURIComponent(doctor.id);
+        detailsLink.textContent = "عرض التفاصيل";
+
+        card.appendChild(avatar);
+        card.appendChild(name);
+        card.appendChild(specialty);
+        card.appendChild(rating);
+        card.appendChild(document.createElement("br"));
+        card.appendChild(bookLink);
+        card.appendChild(document.createTextNode(" "));
+        card.appendChild(detailsLink);
+        return card;
+    }
+
+    doctorGrid.innerHTML = "";
+
+    var fragment = document.createDocumentFragment();
+    getDoctors().forEach(function (doctor) {
+        if (doctor && doctor.id && doctor.name) {
+            fragment.appendChild(createCard(doctor));
+        }
+    });
+    doctorGrid.appendChild(fragment);
+})();
+</script>
+</body>
+</html>
