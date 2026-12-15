@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -5,10 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>لوحة تحكم طبيبي</title>
     <link rel="stylesheet" href="style.css">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
 </head>
+
 <body>
 
 <header class="admin-header">
@@ -18,200 +24,359 @@
 
 <div class="page-wrap">
 
-    <div class="admin-stats">
-        <div class="stat-card">
-            <h2 id="bookingCount">0</h2>
-            <p>إجمالي الحجوزات</p>
-        </div>
+    <p id="dashboardMessage">جاري التحقق من صلاحيات الدخول...</p>
 
-        <div class="stat-card">
-            <h2 id="doctorCount">3</h2>
-            <p>عدد الأطباء</p>
-        </div>
+    <div id="dashboardContent" style="display:none;">
 
-        <div class="stat-card">
-            <h2 id="todayCount">0</h2>
-            <p>حجوزات اليوم</p>
-        </div>
-    </div>
-
-    <div class="panel">
-        <h2>➕ إضافة طبيب جديد</h2>
-        <form id="addDoctorForm">
-            <div class="form-grid">
-                <div class="form-field">
-                    <label for="newDoctorName">اسم الطبيب</label>
-                    <input type="text" id="newDoctorName" placeholder="مثال: د. محمود أحمد" required>
-                </div>
-
-                <div class="form-field">
-                    <label for="newDoctorSpecialty">التخصص</label>
-                    <input type="text" id="newDoctorSpecialty" placeholder="مثال: أخصائي جلدية" required>
-                </div>
-
-                <div class="form-field">
-                    <label for="newDoctorAddress">العنوان</label>
-                    <input type="text" id="newDoctorAddress" placeholder="عنوان العيادة" required>
-                </div>
-
-                <div class="form-field">
-                    <label for="newDoctorPrice">سعر الكشف</label>
-                    <input type="number" id="newDoctorPrice" placeholder="سعر الكشف بالجنيه" min="1" required>
-                </div>
-
-                <div class="form-field full">
-                    <label for="newDoctorTime">مواعيد العمل</label>
-                    <input type="text" id="newDoctorTime" placeholder="مثال: من 4 مساءً إلى 10 مساءً" required>
-                </div>
+        <div class="admin-stats">
+            <div class="stat-card">
+                <h2 id="bookingCount">0</h2>
+                <p>إجمالي الحجوزات</p>
             </div>
 
-            <button type="submit" class="btn" style="margin-top:16px;">إضافة الطبيب</button>
-        </form>
-    </div>
+            <div class="stat-card">
+                <h2 id="doctorCount">0</h2>
+                <p>عدد الأطباء</p>
+            </div>
 
-    <div class="panel">
-        <h2>📋 جميع الحجوزات</h2>
-        <div id="bookingsList"></div>
+            <div class="stat-card">
+                <h2 id="todayCount">0</h2>
+                <p>حجوزات اليوم</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>➕ إضافة طبيب جديد</h2>
+
+            <form id="addDoctorForm">
+                <div class="form-grid">
+
+                    <div class="form-field">
+                        <label for="newDoctorName">اسم الطبيب</label>
+                        <input type="text" id="newDoctorName"
+                            placeholder="مثال: د. محمود أحمد" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="newDoctorSpecialty">التخصص</label>
+                        <input type="text" id="newDoctorSpecialty"
+                            placeholder="مثال: أخصائي جلدية" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="newDoctorAddress">العنوان</label>
+                        <input type="text" id="newDoctorAddress"
+                            placeholder="عنوان العيادة" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="newDoctorPrice">سعر الكشف</label>
+                        <input type="number" id="newDoctorPrice"
+                            placeholder="سعر الكشف بالجنيه" min="1" required>
+                    </div>
+
+                    <div class="form-field full">
+                        <label for="newDoctorTime">مواعيد العمل</label>
+                        <input type="text" id="newDoctorTime"
+                            placeholder="مثال: من 4 مساءً إلى 10 مساءً" required>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn" id="addDoctorButton"
+                    style="margin-top:16px;">
+                    إضافة الطبيب
+                </button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h2>📋 جميع الحجوزات</h2>
+            <div id="bookingsList"></div>
+        </div>
+
+        <div class="panel">
+            <h2>👨‍⚕️ الأطباء المسجلون</h2>
+            <div id="doctorsList"></div>
+        </div>
+
+        <button id="logoutButton" class="btn" style="margin-top:20px;">
+            تسجيل الخروج
+        </button>
+
     </div>
 
     <a href="index.html" class="home-link">العودة إلى الموقع الرئيسي</a>
+
 </div>
 
 <script>
-    function displayDashboard() {
+const db = window.tabibiSupabase;
 
-        const bookings =
-            JSON.parse(localStorage.getItem("tabibiBookings")) || [];
+const message = document.getElementById("dashboardMessage");
+const dashboard = document.getElementById("dashboardContent");
+const bookingsList = document.getElementById("bookingsList");
+const doctorsList = document.getElementById("doctorsList");
 
-        const doctors =
-            JSON.parse(localStorage.getItem("tabibiDoctors")) || [];
+function showMessage(text) {
+    message.textContent = text;
+}
 
-        const list = document.getElementById("bookingsList");
+function addText(parent, tag, text) {
+    const element = document.createElement(tag);
+    element.textContent = text || "";
+    parent.appendChild(element);
+    return element;
+}
 
-        document.getElementById("bookingCount").textContent =
-            bookings.length;
+async function startDashboard() {
+    try {
+        if (!db) {
+            throw new Error("تعذر الاتصال بـ Supabase. راجع ملف supabase.js");
+        }
 
-        document.getElementById("doctorCount").textContent =
-            doctors.length || 3;
+        const { data: authData, error: authError } =
+            await db.auth.getUser();
 
-        const today = new Date();
-        const todayString = new Date(
-            today.getTime() - today.getTimezoneOffset() * 60000
-        ).toISOString().split("T")[0];
+        if (authError) throw authError;
 
-        const todayBookings = bookings.filter(function(booking) {
-            return booking.date === todayString;
-        });
+        const user = authData.user;
 
-        document.getElementById("todayCount").textContent =
-            todayBookings.length;
-
-        list.innerHTML = "";
-
-        if (bookings.length === 0) {
-            list.innerHTML =
-                '<div class="empty">لا توجد حجوزات حتى الآن.</div>';
+        if (!user) {
+            window.location.href = "auth.html";
             return;
         }
 
-        bookings.forEach(function(booking, index) {
+        const { data: isAdmin, error: adminError } =
+            await db.rpc("is_admin");
 
-            const card = document.createElement("div");
-            card.className = "booking-card";
+        if (adminError) throw adminError;
 
-            const details = [
-                ["اسم المريض", booking.patientName],
-                ["رقم الموبايل", booking.patientPhone],
-                ["الطبيب", booking.doctorName],
-                ["التاريخ", booking.date],
-                ["الوقت", booking.time]
-            ];
+        if (isAdmin !== true) {
+            showMessage("ليس لديك صلاحية دخول لوحة تحكم المدير.");
+            return;
+        }
 
-            details.forEach(function(detail) {
-                const p = document.createElement("p");
-                const strong = document.createElement("strong");
+        dashboard.style.display = "block";
+        showMessage("مرحبًا بك في لوحة تحكم طبيبي.");
 
-                strong.textContent = detail[0] + ": ";
-                p.appendChild(strong);
-                p.appendChild(
-                    document.createTextNode(detail[1] || "")
-                );
+        await loadDashboard();
 
-                card.appendChild(p);
-            });
+    } catch (error) {
+        console.error(error);
+        showMessage("حدث خطأ: " + error.message);
+    }
+}
 
-            const deleteButton = document.createElement("button");
-            deleteButton.className = "delete-btn";
-            deleteButton.textContent = "حذف الحجز";
+async function loadDashboard() {
+    bookingsList.textContent = "جاري تحميل الحجوزات...";
+    doctorsList.textContent = "جاري تحميل الأطباء...";
 
-            deleteButton.onclick = function() {
-                deleteBooking(index);
-            };
+    const { data: bookings, error: bookingsError } =
+        await db
+            .from("bookings")
+            .select(`
+                id,
+                patient_name,
+                patient_phone,
+                appointment_date,
+                appointment_time,
+                doctors(name)
+            `)
+            .order("appointment_date", { ascending: false });
 
-            card.appendChild(deleteButton);
-            list.appendChild(card);
+    if (bookingsError) throw bookingsError;
+
+    const { data: doctors, error: doctorsError } =
+        await db
+            .from("doctors")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+    if (doctorsError) throw doctorsError;
+
+    const today = new Date();
+    const todayString =
+        today.getFullYear() + "-" +
+        String(today.getMonth() + 1).padStart(2, "0") + "-" +
+        String(today.getDate()).padStart(2, "0");
+
+    const todayBookings = bookings.filter(
+        booking => booking.appointment_date === todayString
+    );
+
+    document.getElementById("bookingCount").textContent =
+        bookings.length;
+
+    document.getElementById("doctorCount").textContent =
+        doctors.length;
+
+    document.getElementById("todayCount").textContent =
+        todayBookings.length;
+
+    displayBookings(bookings);
+    displayDoctors(doctors);
+}
+
+function displayBookings(bookings) {
+    bookingsList.innerHTML = "";
+
+    if (!bookings.length) {
+        addText(bookingsList, "div", "لا توجد حجوزات حتى الآن.");
+        return;
+    }
+
+    bookings.forEach(booking => {
+        const card = document.createElement("div");
+        card.className = "booking-card";
+
+        const doctor = Array.isArray(booking.doctors)
+            ? booking.doctors[0]
+            : booking.doctors;
+
+        const details = [
+            ["اسم المريض", booking.patient_name],
+            ["رقم الموبايل", booking.patient_phone],
+            ["الطبيب", doctor?.name || "غير معروف"],
+            ["التاريخ", booking.appointment_date],
+            ["الوقت", booking.appointment_time]
+        ];
+
+        details.forEach(([label, value]) => {
+            const p = document.createElement("p");
+            const strong = document.createElement("strong");
+
+            strong.textContent = label + ": ";
+            p.appendChild(strong);
+            p.appendChild(document.createTextNode(value || ""));
+
+            card.appendChild(p);
         });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-btn";
+        deleteButton.textContent = "حذف الحجز";
+
+        deleteButton.addEventListener("click", async () => {
+            if (!confirm("هل أنت متأكد من حذف هذا الحجز؟")) return;
+
+            deleteButton.disabled = true;
+
+            const { error } = await db
+                .from("bookings")
+                .delete()
+                .eq("id", booking.id);
+
+            if (error) {
+                alert("تعذر حذف الحجز: " + error.message);
+                deleteButton.disabled = false;
+                return;
+            }
+
+            alert("تم حذف الحجز بنجاح.");
+            await loadDashboard();
+        });
+
+        card.appendChild(deleteButton);
+        bookingsList.appendChild(card);
+    });
+}
+
+function displayDoctors(doctors) {
+    doctorsList.innerHTML = "";
+
+    if (!doctors.length) {
+        addText(doctorsList, "div", "لا يوجد أطباء.");
+        return;
     }
 
-    function deleteBooking(index) {
+    doctors.forEach(doctor => {
+        const card = document.createElement("div");
+        card.className = "booking-card";
 
-        let bookings =
-            JSON.parse(localStorage.getItem("tabibiBookings")) || [];
+        addText(card, "h3", doctor.name);
+        addText(card, "p", "التخصص: " + doctor.specialty);
+        addText(card, "p", "العنوان: " + doctor.address);
+        addText(card, "p", "سعر الكشف: " + doctor.price + " جنيه");
+        addText(card, "p", "مواعيد العمل: " + doctor.time);
 
-        bookings.splice(index, 1);
+        doctorsList.appendChild(card);
+    });
+}
 
-        localStorage.setItem(
-            "tabibiBookings",
-            JSON.stringify(bookings)
-        );
+document.getElementById("addDoctorForm")
+    .addEventListener("submit", async function(event) {
 
-        displayDashboard();
-
-    }
-
-    displayDashboard();
-
-    document.getElementById("addDoctorForm").addEventListener("submit", function(event) {
         event.preventDefault();
 
-        const name = document.getElementById("newDoctorName").value.trim();
-        const specialty = document.getElementById("newDoctorSpecialty").value.trim();
-        const address = document.getElementById("newDoctorAddress").value.trim();
-        const price = Number(document.getElementById("newDoctorPrice").value);
-        const time = document.getElementById("newDoctorTime").value.trim();
+        const button = document.getElementById("addDoctorButton");
+        button.disabled = true;
 
-        if (!name || !specialty || !address || !time || price <= 0) {
-            alert("من فضلك أدخل جميع البيانات بشكل صحيح");
+        const name =
+            document.getElementById("newDoctorName").value.trim();
+
+        const specialty =
+            document.getElementById("newDoctorSpecialty").value.trim();
+
+        const address =
+            document.getElementById("newDoctorAddress").value.trim();
+
+        const price =
+            Number(document.getElementById("newDoctorPrice").value);
+
+        const time =
+            document.getElementById("newDoctorTime").value.trim();
+
+        try {
+            if (!name || !specialty || !address || !time || price <= 0) {
+                alert("من فضلك أدخل جميع البيانات بشكل صحيح.");
+                return;
+            }
+
+            const newDoctor = {
+                id: "doctor_" + crypto.randomUUID(),
+                name,
+                specialty,
+                address,
+                price,
+                rating: 5,
+                time,
+                avatar: "👨‍⚕️"
+            };
+
+            const { error } = await db
+                .from("doctors")
+                .insert(newDoctor);
+
+            if (error) throw error;
+
+            alert("تمت إضافة الطبيب بنجاح إلى قاعدة البيانات.");
+
+            this.reset();
+            await loadDashboard();
+
+        } catch (error) {
+            console.error(error);
+            alert("حدث خطأ أثناء إضافة الطبيب: " + error.message);
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+document.getElementById("logoutButton")
+    .addEventListener("click", async () => {
+        const { error } = await db.auth.signOut();
+
+        if (error) {
+            alert("تعذر تسجيل الخروج: " + error.message);
             return;
         }
 
-        let doctors = JSON.parse(localStorage.getItem("tabibiDoctors")) || [];
-
-        const newDoctor = {
-            id: "doctor" + Date.now(),
-            name: name,
-            specialty: specialty,
-            address: address,
-            price: price,
-            rating: 5,
-            time: time,
-            avatar: "👨‍⚕️"
-        };
-
-        doctors.push(newDoctor);
-
-        localStorage.setItem("tabibiDoctors", JSON.stringify(doctors));
-
-        alert("تمت إضافة الطبيب بنجاح");
-
-        this.reset();
-        displayDashboard();
+        window.location.href = "auth.html";
     });
-</script>
-<script src="doctors.js"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
+startDashboard();
+</script>
 
 </body>
 </html>
