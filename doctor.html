@@ -1,11 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تفاصيل الطبيب | طبيبي</title>
-    <meta name="description" content="تفاصيل الطبيب على طبيبي: التخصص وسعر الكشف ومواعيد العمل وحجز موعد.">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23087fc5'/%3E%3Ctext x='50' y='72' font-size='64' text-anchor='middle' fill='white'%3E%E2%9C%9A%3C/text%3E%3C/svg%3E">
+    <meta name="description" content="تفاصيل الطبيب على طبيبي.">
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,144 +13,135 @@
 </head>
 <body>
 
-    <header class="header">
-        <div class="container navbar">
-            <a href="index.html" class="logo">
-                <span class="logo-icon">✚</span>
-                <span>طبيبي</span>
-            </a>
-            <a href="index.html" class="login-btn">العودة للرئيسية</a>
+<header class="header">
+    <div class="container navbar">
+        <a href="index.html" class="logo">
+            <span class="logo-icon">✚</span>
+            <span>طبيبي</span>
+        </a>
+        <a href="index.html" class="login-btn">العودة للرئيسية</a>
+    </div>
+</header>
+
+<main class="doctor-details">
+    <div class="doctor-card">
+<div class="doctor-image" id="doctorAvatar">
+    <img id="doctorPhoto" src="images/doctor1.png" alt="صورة الطبيب">
+</div>
+        <h1 id="doctorName">جاري تحميل بيانات الطبيب...</h1>
+        <p id="doctorSpecialty"></p>
+
+        <div class="doctor-info" id="doctorInfo">
+            <p>📍 العنوان: <span id="doctorAddress"></span></p>
+            <p>💰 سعر الكشف: <span id="doctorPrice"></span></p>
+            <p>⭐ التقييم: <span id="doctorRating"></span></p>
+            <p>🕒 مواعيد العمل: <span id="doctorTime"></span></p>
         </div>
-    </header>
 
-    <main class="doctor-details">
-        <div class="doctor-card">
-            <div class="doctor-image">👨‍⚕️</div>
+        <button type="button" id="bookBtn" onclick="bookDoctor()" hidden>
+            احجز موعد
+        </button>
+    </div>
+</main>
 
-            <h1 id="doctorName">اسم الطبيب</h1>
-            <p id="doctorSpecialty">التخصص</p>
-
-            <div class="doctor-info" id="doctorInfo">
-                <p>📍 العنوان: <span id="doctorAddress"></span></p>
-                <p>💰 سعر الكشف: <span id="doctorPrice"></span></p>
-                <p>⭐ التقييم: <span id="doctorRating"></span></p>
-                <p>🕒 مواعيد العمل: <span id="doctorTime"></span></p>
-            </div>
-
-            <button type="button" id="bookBtn" onclick="bookDoctor()">احجز موعد</button>
-        </div>
-    </main>
-
-    <footer class="footer">
-        <div class="container">
-            <a href="index.html" class="logo footer-logo">✚ طبيبي</a>
-            <p>جميع الحقوق محفوظة © 2026 طبيبي</p>
-        </div>
-    </footer>
-
-    <script>
-        const doctors = {
-            ahmed: {
-                name: "د. أحمد محمد",
-                specialty: "أخصائي أمراض القلب",
-                address: "القاهرة - مصر",
-                price: "300 جنيه",
-                rating: "4.9 / 5",
-                time: "من 4 مساءً إلى 10 مساءً"
-            },
-
-            sara: {
-                name: "د. سارة محمود",
-                specialty: "أخصائية طب الأسنان",
-                address: "القاهرة - مصر",
-                price: "250 جنيه",
-                rating: "4.8 / 5",
-                time: "من 3 مساءً إلى 9 مساءً"
-            },
-
-            mohamed: {
-                name: "د. محمد علي",
-                specialty: "أخصائي العظام",
-                address: "القاهرة - مصر",
-                price: "200 جنيه",
-                rating: "4.7 / 5",
-                time: "من 5 مساءً إلى 11 مساءً"
-            }
-        };
-
-        // قراءة آمنة من localStorage (ممكن تفشل لو البيانات تالفة أو التخزين محظور)
-        function getStoredDoctors() {
-            try {
-                const data = JSON.parse(localStorage.getItem("tabibiDoctors"));
-                return Array.isArray(data) ? data : [];
-            } catch (error) {
-                return [];
-            }
-        }
-
-        function formatPrice(price) {
-            if (price === undefined || price === null || price === "") return "غير محدد";
-            if (typeof price === "number" || /^\d+(\.\d+)?$/.test(String(price).trim())) {
-                return price + " جنيه";
-            }
-            return price;
-        }
-
-        function formatRating(rating) {
-            if (rating === undefined || rating === null || rating === "") return "غير متاح";
-            return String(rating).includes("/") ? rating : rating + " / 5";
-        }
-
-        const doctorId = new URLSearchParams(window.location.search).get("id");
-
-        const storedDoctor = doctorId
-            ? getStoredDoctors().find(function (item) {
-                return String(item.id) === String(doctorId);
-            })
-            : null;
-
-        let doctor = null;
-
-        if (storedDoctor) {
-            doctor = {
-                name: storedDoctor.name || "غير محدد",
-                specialty: storedDoctor.specialty || "غير محدد",
-                address: storedDoctor.address || "غير محدد",
-                price: formatPrice(storedDoctor.price),
-                rating: formatRating(storedDoctor.rating),
-                time: storedDoctor.time || "غير محدد",
-                avatar: storedDoctor.avatar
-            };
-        } else if (doctorId && Object.prototype.hasOwnProperty.call(doctors, doctorId)) {
-            doctor = doctors[doctorId];
-        }
-
-        if (doctor) {
-            document.title = doctor.name + " | طبيبي";
-            document.getElementById("doctorName").textContent = doctor.name;
-            document.getElementById("doctorSpecialty").textContent = doctor.specialty;
-            document.getElementById("doctorAddress").textContent = doctor.address;
-            document.getElementById("doctorPrice").textContent = doctor.price;
-            document.getElementById("doctorRating").textContent = doctor.rating;
-            document.getElementById("doctorTime").textContent = doctor.time;
-            if (doctor.avatar) {
-                document.querySelector(".doctor-image").textContent = doctor.avatar;
-            }
-        } else {
-            document.getElementById("doctorName").textContent = "الطبيب غير موجود";
-            document.getElementById("doctorSpecialty").textContent = "ارجع للصفحة الرئيسية واختر طبيباً";
-            document.getElementById("doctorInfo").style.display = "none";
-            document.getElementById("bookBtn").style.display = "none";
-        }
-
-        function bookDoctor() {
-            if (!doctor) return;
-            window.location.href = "booking.html?id=" + encodeURIComponent(doctorId);
-        }
-    </script>
+<footer class="footer">
+    <div class="container">
+        <a href="index.html" class="logo footer-logo">✚ طبيبي</a>
+        <p>جميع الحقوق محفوظة © 2026 طبيبي</p>
+    </div>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
+
+<script>
+    "use strict";
+
+    const db = window.tabibiSupabase;
+    const doctorId = new URLSearchParams(window.location.search).get("id");
+
+    let currentDoctor = null;
+
+    function formatPrice(price) {
+        return price !== null && price !== undefined
+            ? price + " جنيه"
+            : "غير محدد";
+    }
+
+    function formatRating(rating) {
+        return rating !== null && rating !== undefined
+            ? rating + " / 5"
+            : "غير متاح";
+    }
+
+    async function loadDoctor() {
+        const nameElement = document.getElementById("doctorName");
+
+        if (!doctorId) {
+            nameElement.textContent = "لم يتم تحديد الطبيب";
+            document.getElementById("doctorInfo").hidden = true;
+            return;
+        }
+
+        try {
+            const { data, error } = await db
+                .from("doctors")
+                .select("id, name, specialty, address, price, rating, time, avatar")
+                .eq("id", doctorId)
+                .maybeSingle();
+
+            if (error) throw error;
+
+            if (!data) {
+                nameElement.textContent = "الطبيب غير موجود";
+                document.getElementById("doctorSpecialty").textContent =
+                    "ارجع للرئيسية واختر طبيباً آخر";
+                document.getElementById("doctorInfo").hidden = true;
+                return;
+            }
+
+            currentDoctor = data;
+
+            document.title = data.name + " | طبيبي";
+            nameElement.textContent = data.name;
+            document.getElementById("doctorSpecialty").textContent = data.specialty;
+            document.getElementById("doctorAddress").textContent = data.address;
+            document.getElementById("doctorPrice").textContent = formatPrice(data.price);
+            document.getElementById("doctorRating").textContent = formatRating(data.rating);
+            document.getElementById("doctorTime").textContent = data.time;
+          const doctorPhoto = document.getElementById("doctorPhoto");
+
+const doctorImageMap = {
+    "خالد احمد": "images/doctor4.png",
+    "ساره محمد": "images/doctor1.png",
+    "محمد علي": "images/doctor5.png",
+    "علي شندي": "images/doctor4.png",
+    "عبدلله المرسي": "images/doctor5.png",
+    "احمد محمد": "images/doctor4.png",
+    "يوسف ابراهيم": "images/doctor5.png",
+    "مني خالد": "images/doctor2.png",
+    "نورا حسن": "images/doctor3.png"
+};
+
+const doctorName = data.name.trim();
+doctorPhoto.src = doctorImageMap[doctorName] || "images/doctor4.png";
+doctorPhoto.alt = "صورة " + data.name;
+
+        } catch (error) {
+            console.error("Doctor loading error:", error);
+            nameElement.textContent = "حدث خطأ أثناء تحميل بيانات الطبيب";
+        }
+    }
+
+    function bookDoctor() {
+        if (!currentDoctor) return;
+
+        window.location.href =
+            "booking.html?id=" + encodeURIComponent(currentDoctor.id);
+    }
+
+    loadDoctor();
+</script>
 
 </body>
 </html>

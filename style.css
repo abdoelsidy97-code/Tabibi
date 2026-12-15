@@ -761,4 +761,465 @@ textarea {
     .doctor-details {
         width: min(94%, 1160px);
     }
+    
+}
+
+/* =================================
+   Tabibi - Modern UI Upgrade
+================================= */
+
+:root {
+    --primary: #087fc5;
+    --primary-dark: #06679f;
+    --primary-soft: #eaf6ff;
+    --navy: #123653;
+    --text: #263f55;
+    --muted: #718497;
+    --line: #e5edf4;
+    --bg: #f5f9fd;
+    --shadow: 0 12px 35px rgba(20, 75, 110, 0.09);
+    --radius: 20px;
+}
+
+body {
+    background: #fff;
+    color: var(--text);
+}
+
+/* القائمة العلوية */
+.header {
+    box-shadow: 0 4px 22px rgba(15, 55, 85, 0.06);
+}
+
+.navbar {
+    min-height: 82px;
+    gap: 18px;
+}
+
+.logo {
+    font-size: 30px;
+    letter-spacing: -1px;
+}
+
+.logo-icon {
+    border-radius: 14px;
+    width: 44px;
+    height: 44px;
+}
+
+.nav-links {
+    gap: clamp(12px, 1.8vw, 24px);
+}
+
+.nav-links a {
+    font-size: 15px;
+    transition: color 0.25s, transform 0.25s;
+}
+
+.nav-links a:hover {
+    transform: translateY(-2px);
+}
+
+.login-btn {
+    border-radius: 12px;
+    box-shadow: 0 5px 14px rgba(8, 127, 197, 0.15);
+}
+
+/* الواجهة الرئيسية */
+.hero {
+    background:
+        radial-gradient(circle at 15% 45%, rgba(174, 225, 255, 0.25), transparent 32%),
+        linear-gradient(120deg, #eef8ff 0%, #f7fbff 55%, #fff 100%);
+    padding: clamp(55px, 8vw, 100px) 0;
+}
+
+.hero-content {
+    gap: clamp(35px, 7vw, 85px);
+}
+
+.hero-text {
+    flex: 1.2;
+}
+
+.welcome {
+    display: inline-block;
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+.hero h1 {
+    font-size: clamp(36px, 5.5vw, 64px);
+    line-height: 1.3;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin: 12px 0 18px;
+}
+
+.hero h1 span {
+    color: var(--primary);
+}
+
+.hero-text > p {
+    font-size: 17px;
+    line-height: 2;
+    max-width: 570px;
+    margin-bottom: 28px;
+}
+
+/* صندوق البحث */
+.search-box {
+    padding: 10px;
+    border: 1px solid rgba(220, 235, 245, 0.8);
+    border-radius: 18px;
+    box-shadow: 0 12px 35px rgba(25, 80, 115, 0.08);
+    gap: 10px;
+}
+
+.search-box input,
+.search-box select {
+    min-height: 58px;
+    border-radius: 12px;
+    border-color: #e8eef3;
+    transition: 0.25s;
+}
+
+.search-box input:focus,
+.search-box select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(8, 127, 197, 0.10);
+}
+
+.search-box button {
+    min-height: 58px;
+    border-radius: 12px;
+    padding-inline: 25px;
+    transition: 0.25s;
+}
+
+.search-box button:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+/* الصورة الجانبية */
+.hero-image {
+    flex: 0.9;
+    min-height: 320px;
+    border-radius: 30% 30% 22px 22px;
+    box-shadow: 0 20px 45px rgba(8, 127, 197, 0.07);
+}
+
+.doctor-circle {
+    border: 8px solid rgba(255, 255, 255, 0.7);
+}
+
+.medical-icon {
+    border-radius: 17px;
+    font-weight: 800;
+}
+
+.floating-card {
+    border: 1px solid #edf3f7;
+    border-radius: 14px;
+}
+
+/* الإحصائيات */
+.stats {
+    background: linear-gradient(110deg, #087fc5, #086ba9);
+    padding: 27px 0;
+}
+
+.stats-grid strong {
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.stats-grid span {
+    font-size: 14px;
+}
+
+/* عناوين الأقسام */
+.section {
+    padding: clamp(55px, 8vw, 90px) 0;
+}
+
+.section-heading {
+    margin-bottom: 42px;
+}
+
+.section-heading > span {
+    display: inline-block;
+    background: var(--primary-soft);
+    padding: 5px 16px;
+    border-radius: 30px;
+    font-size: 14px;
+}
+
+.section-heading h2 {
+    font-size: clamp(27px, 4vw, 36px);
+    font-weight: 800;
+    margin-top: 12px;
+}
+
+.section-heading p {
+    font-size: 15px;
+}
+
+/* كروت التخصصات */
+.specialty-grid {
+    gap: 22px;
+}
+
+.specialty-card {
+    padding: 28px 18px;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px rgba(20, 75, 110, 0.035);
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+
+.specialty-card:hover {
+    transform: translateY(-7px);
+    box-shadow: var(--shadow);
+    border-color: #b9e2f8;
+}
+
+.specialty-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 20px;
+    margin-bottom: 17px;
+}
+
+/* قسم الأطباء */
+.doctors-section {
+    background: #f5f9fd;
+}
+
+.doctor-grid {
+    gap: 22px;
+}
+
+.doctor-card {
+    padding: 27px 20px;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px rgba(20, 75, 110, 0.04);
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.doctor-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow);
+}
+
+.doctor-avatar,
+.doctor-image {
+    width: 108px;
+    height: 108px;
+    border: 5px solid #f0f8fd;
+}
+
+.doctor-card h3 {
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.doctor-card p {
+    line-height: 1.9;
+}
+
+.book-btn {
+    border-radius: 10px;
+    padding: 10px 17px;
+    margin: 5px 2px;
+    font-size: 14px;
+    min-height: 42px;
+}
+
+/* دعوة الحجز */
+.booking-section {
+    background: linear-gradient(115deg, #087fc5, #075b9b);
+}
+
+.booking-content h2 {
+    font-weight: 800;
+}
+
+.booking-main-btn {
+    border-radius: 13px;
+    padding: 15px 28px;
+    transition: 0.25s;
+}
+
+.booking-main-btn:hover {
+    background: #eaf6ff;
+    transform: translateY(-3px);
+}
+
+/* الفوتر */
+.footer {
+    background: #102f48;
+    padding: 38px 0;
+}
+
+/* تحسين الحركة والتركيز */
+button,
+a,
+input,
+select {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid rgba(8, 127, 197, 0.25);
+    outline-offset: 3px;
+}
+
+/* الشاشات المتوسطة */
+@media (max-width: 992px) {
+    .navbar {
+        gap: 12px;
+    }
+
+    .nav-links {
+        gap: 12px;
+    }
+
+    .hero-content {
+        gap: 35px;
+    }
+}
+
+/* الموبايل */
+@media (max-width: 768px) {
+    .navbar {
+        min-height: 70px;
+    }
+
+    .hero {
+        padding: 48px 0;
+    }
+
+    .hero h1 {
+        font-size: clamp(34px, 8vw, 45px);
+    }
+
+    .hero-text > p {
+        font-size: 15px;
+    }
+
+    .hero-image {
+        min-height: 250px;
+        border-radius: 26px;
+    }
+
+    .search-box {
+        padding: 12px;
+    }
+
+    .section-heading {
+        margin-bottom: 30px;
+    }
+
+    .specialty-grid,
+    .doctor-grid {
+        gap: 15px;
+    }
+
+    .booking-content {
+        gap: 24px;
+    }
+}
+
+@media (max-width: 480px) {
+    .logo {
+        font-size: 25px;
+    }
+
+    .hero {
+        padding: 38px 0;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .hero-image {
+        min-height: 220px;
+    }
+
+    .stats {
+        padding: 22px 0;
+    }
+
+    .stats-grid strong {
+        font-size: 25px;
+    }
+
+    .specialty-grid,
+    .doctor-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section {
+        padding: 48px 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+    body {
+    background: red !important;
+}
+}
+/* تكبير صور الدكاترة في الصفحة الرئيسية */
+.doctor-avatar {
+    width: 170px;
+    height: 170px;
+    overflow: hidden;
+    border-radius: 50%;
+    margin: 0 auto 18px;
+}
+
+.doctor-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* تكبير صورة الطبيب في صفحة التفاصيل */
+.doctor-image {
+    width: 260px;
+    height: 260px;
+    overflow: hidden;
+    border-radius: 24px;
+    margin: 0 auto 24px;
+}
+
+.doctor-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+@media (max-width: 600px) {
+    .doctor-avatar {
+        width: 135px;
+        height: 135px;
+    }
+
+    .doctor-image {
+        width: 210px;
+        height: 210px;
+    }
 }

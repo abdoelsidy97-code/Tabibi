@@ -129,7 +129,7 @@
         <div class="section-heading">
             <span>فريقنا الطبي</span>
             <h2>اكتشف أطبائنا</h2>
-            <p>نماذج تجريبية لشكل بطاقات الأطباء في الموقع.</p>
+            <p>تعرّف على أطبائنا واحجز موعدك بسهولة.</p>
         </div>
 
         <div class="doctor-grid" id="doctorGrid"></div>
@@ -250,7 +250,144 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <!-- Tabibi Supabase Connection -->
+
+<!-- Supabase Library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
+
+<script>
+(function () {
+    "use strict";
+
+    const doctorGrid = document.getElementById("doctorGrid");
+    const noResults = document.getElementById("noResults");
+
+    if (!doctorGrid) return;
+
+    function specialtyKey(specialty) {
+        const text = specialty || "";
+        const keys = ["قلب", "أسنان", "عظام", "جلدية", "أطفال", "عيون"];
+
+        return keys.find(function (key) {
+            return text.includes(key);
+        }) || text;
+    }
+
+    function createCard(doctor) {
+        const card = document.createElement("article");
+        card.className = "doctor-card";
+        card.dataset.specialty = specialtyKey(doctor.specialty);
+
+        const avatar = document.createElement("div");
+avatar.className = "doctor-avatar";
+
+const doctorImageMap = {
+    "خالد احمد": "images/doctor4.png",
+    "ساره محمود": "images/doctor1.png",
+    "محمد علي": "images/doctor5.png",
+    "علي شندي": "images/doctor4.png",
+    "عبدالله المرسي": "images/doctor5.png",
+    "احمد محمد": "images/doctor4.png",
+    "يوسف ابراهيم": "images/doctor5.png",
+    "مني خالد": "images/doctor2.png",
+    "نورا حسن": "images/doctor3.png"
+};
+
+const doctorName = (doctor.name || "")
+    .replace(/^د\s*\.?\s*/, "")
+    .trim()
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي");
+
+const photo = document.createElement("img");
+
+photo.src = doctorImageMap[doctorName] || "images/doctor4.png";
+photo.alt = "صورة " + doctor.name;
+
+avatar.appendChild(photo);
+        const name = document.createElement("h3");
+        name.textContent = doctor.name || "";
+
+        const specialty = document.createElement("p");
+        specialty.textContent = doctor.specialty || "";
+
+        const address = document.createElement("p");
+        address.textContent = "📍 " + (doctor.address || "");
+
+        const rating = document.createElement("span");
+        rating.className = "rating";
+        rating.textContent = "⭐ " + (doctor.rating ?? 5);
+
+        const bookLink = document.createElement("a");
+        bookLink.className = "book-btn";
+        bookLink.href = "booking.html?id=" + encodeURIComponent(doctor.id);
+        bookLink.textContent = "احجز موعد";
+
+        const detailsLink = document.createElement("a");
+        detailsLink.className = "book-btn";
+        detailsLink.href = "doctor.html?id=" + encodeURIComponent(doctor.id);
+        detailsLink.textContent = "عرض التفاصيل";
+
+        card.appendChild(avatar);
+        card.appendChild(name);
+        card.appendChild(specialty);
+        card.appendChild(address);
+        card.appendChild(rating);
+        card.appendChild(document.createElement("br"));
+        card.appendChild(bookLink);
+        card.appendChild(document.createTextNode(" "));
+        card.appendChild(detailsLink);
+
+        return card;
+    }
+
+    async function loadDoctors() {
+        doctorGrid.textContent = "جاري تحميل الأطباء...";
+
+        try {
+            const db = window.tabibiSupabase;
+
+            if (!db) {
+                throw new Error("Supabase connection not found");
+            }
+
+            const { data, error } = await db
+                .from("doctors")
+                .select("id, name, specialty, address, price, rating, time, avatar")
+                .order("created_at", { ascending: false });
+
+            if (error) throw error;
+
+            doctorGrid.innerHTML = "";
+
+            if (!data || data.length === 0) {
+                doctorGrid.textContent = "لا يوجد أطباء حالياً.";
+                if (noResults) noResults.hidden = true;
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+
+            data.forEach(function (doctor) {
+                if (doctor && doctor.id && doctor.name) {
+                    fragment.appendChild(createCard(doctor));
+                }
+            });
+
+            doctorGrid.appendChild(fragment);
+
+        } catch (error) {
+            console.error("Doctors loading error:", error);
+            doctorGrid.textContent =
+                "حدث خطأ أثناء تحميل الأطباء. حاول تحديث الصفحة.";
+        }
+    }
+
+    loadDoctors();
+})();
+</script>
+
 
 </body>
 </html>
