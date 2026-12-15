@@ -98,6 +98,10 @@
         nameField.hidden = !isSignup;
         phoneField.hidden = !isSignup;
 
+        
+        document.getElementById("fullName").required = isSignup;
+document.getElementById("phone").required = isSignup;
+
         document.getElementById("formTitle").textContent =
             isSignup ? "إنشاء حساب جديد" : "تسجيل الدخول";
 
