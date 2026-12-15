@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://abdoelsidy97-code.github.io/Tabibi/sitemap.xml
