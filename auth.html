@@ -38,6 +38,7 @@
             <div id="phoneField">
                 <label for="phone">رقم الموبايل</label>
                 <input id="phone" type="tel" inputmode="numeric" placeholder="01012345678" required>
+<small style="color:#777;">رقم الموبايل للتواصل، والتحقق حاليًا يتم عبر البريد الإلكتروني.</small>
             </div>
 
             <label for="email">البريد الإلكتروني</label>
@@ -139,31 +140,7 @@ document.getElementById("phone").required = isSignup;
 
         if (error) throw error;
     }
-    forgotPasswordBtn.addEventListener("click", async function () {
-    const email = document.getElementById("email").value.trim();
-
-    if (!email) {
-        showMessage("اكتب بريدك الإلكتروني أولاً.", false);
-        return;
-    }
-
-    forgotPasswordBtn.disabled = true;
-
-    try {
-        const { error } = await db.auth.resetPasswordForEmail(email, {
-            redirectTo: "https://abdoelsidy97-code.github.io/Tabibi/reset-password.html"
-        });
-
-        if (error) throw error;
-
-        showMessage("تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.", true);
-
-    } catch (error) {
-        showMessage(error.message || "تعذر إرسال رابط الاستعادة.", false);
-    } finally {
-        forgotPasswordBtn.disabled = false;
-    }
-});
+    
 
     form.addEventListener("submit", async function (event) {
         event.preventDefault();
