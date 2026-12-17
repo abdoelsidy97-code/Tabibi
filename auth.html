@@ -45,6 +45,12 @@
 
             <label for="password">كلمة المرور</label>
             <input id="password" type="password" autocomplete="new-password" minlength="6" required>
+            <div id="forgotPasswordBox" style="display:none; text-align:left; margin-top:10px;">
+    <button type="button" id="forgotPasswordBtn"
+        style="background:none; color:#087fc5; padding:0; margin:0; width:auto;">
+        نسيت كلمة المرور؟
+    </button>
+</div>
 
             <button type="submit" id="submitBtn">إنشاء حساب</button>
         </form>
@@ -71,6 +77,8 @@
     const message = document.getElementById("authMessage");
 
     let isSignup = true;
+    const forgotPasswordBox = document.getElementById("forgotPasswordBox");
+const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
 
     const nameField = document.getElementById("nameField");
     const phoneField = document.getElementById("phoneField");
@@ -97,8 +105,8 @@
 
         nameField.hidden = !isSignup;
         phoneField.hidden = !isSignup;
+        forgotPasswordBox.style.display = isSignup ? "none" : "block";
 
-        
         document.getElementById("fullName").required = isSignup;
 document.getElementById("phone").required = isSignup;
 
@@ -131,6 +139,31 @@ document.getElementById("phone").required = isSignup;
 
         if (error) throw error;
     }
+    forgotPasswordBtn.addEventListener("click", async function () {
+    const email = document.getElementById("email").value.trim();
+
+    if (!email) {
+        showMessage("اكتب بريدك الإلكتروني أولاً.", false);
+        return;
+    }
+
+    forgotPasswordBtn.disabled = true;
+
+    try {
+        const { error } = await db.auth.resetPasswordForEmail(email, {
+            redirectTo: "https://abdoelsidy97-code.github.io/Tabibi/reset-password.html"
+        });
+
+        if (error) throw error;
+
+        showMessage("تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.", true);
+
+    } catch (error) {
+        showMessage(error.message || "تعذر إرسال رابط الاستعادة.", false);
+    } finally {
+        forgotPasswordBtn.disabled = false;
+    }
+});
 
     form.addEventListener("submit", async function (event) {
         event.preventDefault();
